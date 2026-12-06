@@ -1,5 +1,5 @@
 /* Letter Pop! service worker — makes the game load instantly and work offline. */
-const CACHE = 'letterpop-v1';
+const CACHE = 'letterpop-v2';
 const CORE = [
   '.',
   'index.html',
