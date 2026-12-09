@@ -1,5 +1,5 @@
 /* Letter Pop! service worker — makes the game load instantly and work offline. */
-const CACHE = 'letterpop-v2';
+const CACHE = 'letterpop-v3';
 const CORE = [
   '.',
   'index.html',
@@ -7,7 +7,8 @@ const CORE = [
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/icon-maskable-512.png',
-  'icons/apple-touch-icon.png'
+  'icons/apple-touch-icon.png',
+  'https://az-build.github.io/playground/back.js'
 ];
 
 self.addEventListener('install', e => {
@@ -17,7 +18,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('letterpop-') && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -34,7 +35,7 @@ self.addEventListener('fetch', e => {
           caches.open(CACHE).then(c => c.put(e.request, copy));
           return res;
         })
-        .catch(() => caches.match(e.request).then(r => r || caches.match('index.html')))
+        .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('index.html')))
     );
     return;
   }
